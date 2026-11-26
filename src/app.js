@@ -1,9 +1,26 @@
 const express = require('express');
 const os = require('os');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
+const mongoose = require('mongoose');
 const notesRouter = require('./routes/notes');
+const authRouter = require('./routes/auth');
+
+// Lớp phòng thủ thứ hai chống NoSQL Injection
+mongoose.set('sanitizeFilter', true);
 
 const app = express();
-app.use(express.json());
+
+// Cấu hình bảo mật ứng dụng
+app.set('trust proxy', 1);
+app.use(helmet());
+app.use(express.json({ limit: '100kb' }));
+
+// API xác thực và giới hạn số lượng yêu cầu
+app.use('/auth', rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 20
+}), authRouter);
 
 // API Hello Cloud của Bài 1
 app.get('/', (req, res) => {
