@@ -1,0 +1,9 @@
+{
+    "regions": ["sin1"],
+    "rewrites": [
+        {
+            "source": "/(.*)",
+            "destination": "/api"
+        }
+    ]
+}
