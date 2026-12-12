@@ -5,6 +5,7 @@ const rateLimit = require('express-rate-limit');
 const mongoose = require('mongoose');
 const notesRouter = require('./routes/notes');
 const authRouter = require('./routes/auth');
+const { register, metricsMiddleware } = require('./metrics');
 
 // Lớp phòng thủ thứ hai chống NoSQL Injection
 mongoose.set('sanitizeFilter', true);
@@ -14,6 +15,10 @@ const app = express();
 // Cấu hình bảo mật ứng dụng
 app.set('trust proxy', 1);
 app.use(helmet());
+
+// Metrics middleware của Bài 6
+app.use(metricsMiddleware);
+
 app.use(express.json({ limit: '100kb' }));
 
 // API xác thực và giới hạn số lượng yêu cầu
@@ -46,6 +51,14 @@ app.get('/health', (req, res) => {
         version: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || 'local'
     });
 });
+
+// API Metrics của Bài 6
+if (process.env.ENABLE_METRICS === 'true') {
+    app.get('/metrics', async (req, res) => {
+        res.set('Content-Type', register.contentType);
+        res.end(await register.metrics());
+    });
+}
 
 // API ghi chú của Bài 3
 app.use('/notes', notesRouter);
